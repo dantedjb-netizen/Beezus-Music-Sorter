@@ -1,0 +1,49 @@
+import os
+import shutil
+import re
+
+def sanitize_filename(filename):
+    """
+    Sanitizes a filename by removing invalid characters.
+    """
+    return re.sub(r'[<>:"/\\|?*]', '', filename)
+
+# Set the source and destination directories
+source_directory = "path/to/source_directory"
+destination_directory = "path/to/destination_directory"
+
+# Get a list of all files in the source directory
+file_list = os.listdir(source_directory)
+
+# Iterate through each file in the source directory
+for filename in file_list:
+    # Get the full path of the file
+    file_path = os.path.join(source_directory, filename)
+
+    try:
+        # Check if the file is an MP3 file
+        if filename.endswith(".mp3"):
+            # Extract the artist name from the filename
+            artist = filename.split(" - ")[0]
+
+            # Sanitize the artist name
+            artist = sanitize_filename(artist)
+
+            # Create the artist directory if it doesn't exist
+            artist_directory = os.path.join(destination_directory, artist)
+            os.makedirs(artist_directory, exist_ok=True)
+
+            # Move the file to the artist directory
+            destination_path = os.path.join(artist_directory, filename)
+
+            if os.path.exists(destination_path):
+                print(f"Skipped {filename} - File already exists in the destination directory.")
+                continue
+
+            shutil.move(file_path, destination_path)
+            print(f"Moved {filename} to {artist_directory}")
+        else:
+            print(f"Ignored {filename} (not an MP3 file)")
+    except Exception as e:
+        print(f"Error processing file {filename}: {str(e)}")
+        continue
